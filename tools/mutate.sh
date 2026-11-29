@@ -26,7 +26,7 @@ MUTANTS=(
 	"source/Shaders.cpp|return at <= SweepPos ? SweepPos - at : SweepPos + at;|return at <= SweepPos ? SweepPos - at : SweepPos - at;|--trail|GLSL: Bounce's age above a climbing sweep, + -> -"
 	"source/Shaders.cpp|		float lon = Centre.x + q.x * 90.0 / Zoom;|		float lon = Centre.x - q.x * 90.0 / Zoom;|--geo|GLSL: the map mirrored east to west, + -> -"
 	"source/Shaders.cpp|return vec4( lon / TAU + 0.5, 0.5 - lat / PI, on, z );|return vec4( lon / TAU + 0.5, 0.5 + lat / PI, on, z );|--geo|GLSL: the globe upside down, - -> +"
-	"source/Shaders.cpp|		fragColour = vec4( s * o.a, o.a );|		fragColour = vec4( s / o.a, o.a );|--alpha|GLSL: the source's output not premultiplied, * -> /"
+	"source/Shaders.cpp|vec3 straight = o.a > 1.0e-5 ? o.rgb / o.a : vec3( 0.0 );|vec3 straight = o.a > 1.0e-5 ? o.rgb * o.a : vec3( 0.0 );|--alpha|GLSL: the source's straight colour multiplied by its alpha again, / -> *"
 	"source/Isohypse.cpp|const double rasterK = height / 1080.0;|const double rasterK = height / 1580.0;|--width|C++: Line Width scaled to the wrong raster, 1080 -> 1580"
 	"source/Isohypse.cpp|b = -latDeg * kPi / 180.0|b = +latDeg * kPi / 180.0|--geo|C++: the globe tilted the wrong way, - -> +"
 	"source/Isohypse.cpp|if( lastBarPhase >= 0.0 && phase < lastBarPhase - 0.5 )|if( lastBarPhase >= 0.0 && phase < lastBarPhase + 0.5 )|--clock|C++: every step back of the bar phase a new bar, - -> +"

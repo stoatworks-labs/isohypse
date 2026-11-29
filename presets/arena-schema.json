@@ -1,0 +1,495 @@
+{
+  "SW Isohypse": {
+    "uid": "IH01",
+    "kind": "source",
+    "harvested_from": "Arena 7.29.0",
+    "params": [
+      {
+        "name": "World",
+        "type": "kept"
+      },
+      {
+        "name": "Place",
+        "type": "kept"
+      },
+      {
+        "name": "View",
+        "type": "kept"
+      },
+      {
+        "name": "Longitude",
+        "type": "kept"
+      },
+      {
+        "name": "Latitude",
+        "type": "kept"
+      },
+      {
+        "name": "Zoom",
+        "type": "kept"
+      },
+      {
+        "name": "Spin",
+        "type": "kept"
+      },
+      {
+        "name": "Rotation",
+        "type": "kept"
+      },
+      {
+        "name": "Lines",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.533315896987915
+      },
+      {
+        "name": "Index Every",
+        "type": "range",
+        "min": 0.0,
+        "max": 10.0,
+        "default": 5.0
+      },
+      {
+        "name": "Line Width",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.38919270038604736
+      },
+      {
+        "name": "Smooth",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.25
+      },
+      {
+        "name": "Sea Fill",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Depths",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Sweep",
+        "type": "choice",
+        "options": [
+          "Off",
+          "Rise",
+          "Fall",
+          "Bounce",
+          "Manual"
+        ],
+        "default": "Rise",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0
+        ],
+        "default_value": 1.0
+      },
+      {
+        "name": "Sweep Time",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5058878660202026
+      },
+      {
+        "name": "Sweep Bars",
+        "type": "kept"
+      },
+      {
+        "name": "Sweep Level",
+        "type": "kept"
+      },
+      {
+        "name": "Sweep Glow",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.6000000238418579
+      },
+      {
+        "name": "Trail",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.3499999940395355
+      },
+      {
+        "name": "Floor",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.20000000298023224
+      },
+      {
+        "name": "Flood",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0
+      },
+      {
+        "name": "Flow",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Style",
+        "type": "choice",
+        "options": [
+          "Ink",
+          "Plotter",
+          "Neon",
+          "Survey"
+        ],
+        "default": "Ink",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Hue",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.07000000029802322
+      },
+      {
+        "name": "Height Colour",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0
+      },
+      {
+        "name": "Glow",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.3499999940395355
+      },
+      {
+        "name": "Shade",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0
+      },
+      {
+        "name": "Tints",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0
+      },
+      {
+        "name": "Wobble",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0
+      },
+      {
+        "name": "Background",
+        "type": "kept"
+      },
+      {
+        "name": "Terrain",
+        "type": "kept"
+      },
+      {
+        "name": "Seed",
+        "type": "kept"
+      },
+      {
+        "name": "Feature Size",
+        "type": "kept"
+      },
+      {
+        "name": "Roughness",
+        "type": "kept"
+      },
+      {
+        "name": "Sea",
+        "type": "kept"
+      },
+      {
+        "name": "Morph",
+        "type": "kept"
+      }
+    ]
+  },
+  "SW Isohypse Over": {
+    "uid": "IH02",
+    "kind": "effect",
+    "harvested_from": "Arena 7.29.0",
+    "params": [
+      {
+        "name": "Opacity",
+        "type": "kept"
+      },
+      {
+        "name": "World",
+        "type": "kept"
+      },
+      {
+        "name": "Place",
+        "type": "kept"
+      },
+      {
+        "name": "View",
+        "type": "kept"
+      },
+      {
+        "name": "Longitude",
+        "type": "kept"
+      },
+      {
+        "name": "Latitude",
+        "type": "kept"
+      },
+      {
+        "name": "Zoom",
+        "type": "kept"
+      },
+      {
+        "name": "Spin",
+        "type": "kept"
+      },
+      {
+        "name": "Rotation",
+        "type": "kept"
+      },
+      {
+        "name": "Lines",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.41500043869018555
+      },
+      {
+        "name": "Index Every",
+        "type": "range",
+        "min": 0.0,
+        "max": 10.0,
+        "default": 5.0
+      },
+      {
+        "name": "Line Width",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.38919270038604736
+      },
+      {
+        "name": "Smooth",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.44999998807907104
+      },
+      {
+        "name": "Sea Fill",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Depths",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Sweep",
+        "type": "choice",
+        "options": [
+          "Off",
+          "Rise",
+          "Fall",
+          "Bounce",
+          "Manual"
+        ],
+        "default": "Rise",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0
+        ],
+        "default_value": 1.0
+      },
+      {
+        "name": "Sweep Time",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5058878660202026
+      },
+      {
+        "name": "Sweep Bars",
+        "type": "kept"
+      },
+      {
+        "name": "Sweep Level",
+        "type": "kept"
+      },
+      {
+        "name": "Sweep Glow",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.6000000238418579
+      },
+      {
+        "name": "Trail",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.3499999940395355
+      },
+      {
+        "name": "Floor",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.20000000298023224
+      },
+      {
+        "name": "Flood",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0
+      },
+      {
+        "name": "Flow",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Style",
+        "type": "choice",
+        "options": [
+          "Ink",
+          "Plotter",
+          "Neon",
+          "Survey"
+        ],
+        "default": "Ink",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Hue",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.07000000029802322
+      },
+      {
+        "name": "Height Colour",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0
+      },
+      {
+        "name": "Glow",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.3499999940395355
+      },
+      {
+        "name": "Shade",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0
+      },
+      {
+        "name": "Tints",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0
+      },
+      {
+        "name": "Wobble",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0
+      },
+      {
+        "name": "Terrain",
+        "type": "kept"
+      },
+      {
+        "name": "Seed",
+        "type": "kept"
+      },
+      {
+        "name": "Feature Size",
+        "type": "kept"
+      },
+      {
+        "name": "Roughness",
+        "type": "kept"
+      },
+      {
+        "name": "Sea",
+        "type": "kept"
+      },
+      {
+        "name": "Morph",
+        "type": "kept"
+      },
+      {
+        "name": "Clip Show",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.6000000238418579
+      },
+      {
+        "name": "Invert",
+        "type": "kept"
+      },
+      {
+        "name": "Mix",
+        "type": "kept"
+      }
+    ]
+  }
+}

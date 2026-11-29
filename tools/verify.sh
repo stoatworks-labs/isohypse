@@ -197,7 +197,7 @@ echo "ok   ihtest --offline"
 step "Checks (this Mac's GPU)"
 #---------------------------------------------------------------------------
 # Every claim the README makes, in the order the README makes them.
-for check in lines width flat sweep trail geo globe alpha state resize worlds generated clock controls async; do
+for check in construct lines width flat sweep trail geo globe alpha state resize worlds generated clock controls async millis; do
 	if out=$( "$IHTEST" --$check 2>&1 ); then
 		printf '   ok   ihtest --%s: %s checks\n' "$check" "$( printf '%s\n' "$out" | grep -c '^  ok' )"
 	else
@@ -205,6 +205,29 @@ for check in lines width flat sweep trail geo globe alpha state resize worlds ge
 		fail "ihtest --$check"
 	fi
 done
+
+#---------------------------------------------------------------------------
+step "Repeat draws"
+#---------------------------------------------------------------------------
+# Resolume draws every instant two or more times -- its preview, its output,
+# its thumbnails -- with SetTime repeating the same time. Drawn once or three
+# times an instant, the same frames must come out byte for byte the same:
+# nothing may move per call rather than per second. (--millis does the same on
+# Resolume's own clock, in milliseconds and paced in real time.)
+once=$( mktemp ); thrice=$( mktemp )
+repeat_case() {
+	local what="$1"; shift
+	"$IHTEST" --film 90 --size 160x90 "$@" > "$once" 2>/dev/null || fail "ihtest --film 90 $* ($what)"
+	"$IHTEST" --film 90 --size 160x90 --repeat 3 "$@" > "$thrice" 2>/dev/null || fail "ihtest --film 90 --repeat 3 $* ($what)"
+	cmp -s "$once" "$thrice" || fail "$what: drawn three times an instant, the frames are not the ones drawn once"
+	echo "ok   $what: 90 frames, drawn once and three times an instant, byte for byte the same"
+}
+repeat_case "source, Generated morphing, spinning, flowing, bouncing, restarted" \
+	--set "World=Generated" --set "Morph=1" --set "Spin=0.8" --set "Flow=0.8" --set "Sweep=Bounce" --set "Sweep Time=0.1" \
+	--at 45 "Restart=1"
+repeat_case "Over, its clip as the map, rising and flowing" --over --set "Flow=0.8" --set "Sweep Time=0.1"
+repeat_case "Over, the Moon turning over the clip" --over --set "World=Moon" --set "Spin=0.8"
+rm -f "$once" "$thrice"
 
 #---------------------------------------------------------------------------
 step "Software renderer (CI's)"
@@ -282,6 +305,23 @@ else
 	printf '%s\n' "$out" | grep -E 'FAIL|^mutants' | sed 's/^/   /'
 	fail "a mutant survived -- run tools/mutate.sh"
 fi
+
+#---------------------------------------------------------------------------
+step "Arena presets"
+#---------------------------------------------------------------------------
+# The XML compiled into both plugins (presets/arena/**.xml) must be what
+# presets/arena.json says, built by the fleet kit in
+# stoatworks-backend/resolume-presets. The kit lives outside this repo, so a
+# machine without the backend checkout skips the check.
+KIT="${ARENA_PRESETS_KIT:-$HOME/Projects/infrastructure/stoatworks-backend/resolume-presets/arena_presets.py}"
+if [[ ! -f "$KIT" ]]; then
+	printf '   skipped: no kit at %s -- presets/arena/**.xml is UNCHECKED\n' "$KIT"
+elif python3 "$KIT" build . --check >/dev/null 2>&1; then
+	printf '   ok   presets/arena/**.xml agrees with presets/arena.json\n'
+else
+	fail "presets/arena/**.xml is stale: run $KIT build ."
+fi
+
 
 #---------------------------------------------------------------------------
 step "Cost"

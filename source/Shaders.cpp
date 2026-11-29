@@ -678,10 +678,14 @@ void main()
 	o.a = clamp( o.a + max( max( g.r, g.g ), g.b ), 0.0, 1.0 );
 	vec3 straight = o.a > 1.0e-5 ? o.rgb / o.a : vec3( 0.0 );
 	vec3 s        = srgbFromLinear3( straight );
+	//Resolume reads an effect's output as premultiplied, as its input is, and
+	//a SOURCE's as straight colour: a source premultiplied here is multiplied
+	//by its alpha twice there, and on Background 0 its lines' soft edges and
+	//its glow go dark.
 	if( IsEffect == 1 )
 		fragColour = vec4( mix( clip.rgb, s, MixAmount ), mix( clip.a, 1.0, MixAmount ) );
 	else
-		fragColour = vec4( s * o.a, o.a );
+		fragColour = vec4( s, o.a );
 }
 )";
 

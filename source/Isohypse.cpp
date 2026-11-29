@@ -1,5 +1,7 @@
 #include "Isohypse.h"
 
+#include "ArenaPresets.h"
+
 #include "Diag.h"
 #include "GLState.h"
 #include "Shaders.h"
@@ -162,6 +164,18 @@ static_assert( PT_COUNT - PT_ABOUT_TEXT == stoatworks::about::kParamCount,
                "the About run no longer matches StoatworksAbout.h" );
 
 //---------------------------------------------------------------------------
+namespace
+{
+// The preset installer logs once, from the first constructor in Resolume, which
+// can come before InitGL has opened the log: open it here (idempotent, and
+// mkdir(2) rather than a shell) rather than lose the line.
+void presetLog( const std::string& message )
+{
+	isohypse::diag::init();
+	isohypse::diag::info( message );
+}
+} // namespace
+
 IsohypsePlugin::IsohypsePlugin( bool effect ) :
 	isEffect( effect ),
 	hostOrder( HostOrder( effect ) )
@@ -286,6 +300,10 @@ IsohypsePlugin::IsohypsePlugin( bool effect ) :
 		}
 		SetParamGroup( host, GroupOf( id ) );
 	}
+
+	// Resolume's own preset menu: write the bundled presets into its preset
+	// folder before Arena reads it. Once per process; nothing outside Resolume.
+	stoatworks::arena_presets::installBundled( &presetLog );
 }
 
 IsohypsePlugin::~IsohypsePlugin()
@@ -297,6 +315,9 @@ IsohypsePlugin::~IsohypsePlugin()
 //---------------------------------------------------------------------------
 FFResult IsohypsePlugin::InitGL( const FFGLViewportStruct* vp )
 {
+	//The quad's scopes leave the vertex array and array buffer at 0, not at
+	//the host's.
+	const HostGLState host;
 	diag::init();
 	diag::info( std::string( "GL vendor=" ) + glStringOrUnknown( GL_VENDOR ) + " renderer="
 	            + glStringOrUnknown( GL_RENDERER ) + " version=" + glStringOrUnknown( GL_VERSION ) );
@@ -534,13 +555,12 @@ FFResult IsohypsePlugin::ProcessOpenGL( ProcessOpenGLStruct* pgl )
 		input = pgl->inputTextures[ 0 ];
 	}
 
-	ScopedGLState restore;
-	const GLint* hostViewport = restore.saved.viewport;
+	const HostGLState host;
+	const GLint* hostViewport = host.viewport;
 	const int width           = input ? static_cast< int >( input->Width ) : hostViewport[ 2 ];
 	const int height          = input ? static_cast< int >( input->Height ) : hostViewport[ 3 ];
 	if( width <= 0 || height <= 0 )
 		return FF_FAIL;
-	glDisable( GL_BLEND );
 
 	//-------------------------------------------------------------------
 	// Time: the host's, as real elapsed seconds, frame to frame, in double.
@@ -817,6 +837,7 @@ FFResult IsohypsePlugin::ProcessOpenGL( ProcessOpenGLStruct* pgl )
 //---------------------------------------------------------------------------
 FFResult IsohypsePlugin::DeInitGL()
 {
+	const HostGLState host;
 	if( pending.valid() )
 		pending.wait();
 	for( FFGLShader* shader : { &generateShader, &intakeShader, &mapShader, &glowDownShader, &glowBlurShader, &compositeShader } )

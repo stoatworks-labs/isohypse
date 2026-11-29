@@ -94,6 +94,11 @@ public:
 	{
 		clockScale = scale;
 	}
+	/// 0 until the clock's unit is decided, then 1 (seconds) or 0.001.
+	double ClockScaleForTest() const
+	{
+		return clockScale;
+	}
 	/// Decode a newly chosen world on the GL thread, before the frame that
 	/// asked for it: the harness wants the frame it renders to show it.
 	void SetSynchronousLoadForTest( bool on )

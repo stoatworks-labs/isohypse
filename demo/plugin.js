@@ -1071,7 +1071,16 @@ class IsohypseInstance {
       s.set('MixAmount', this.isEffect ? clampTo(params[PT.MIX], 0, 1) : 1.0);
       s.set('Raster', width, height);
       s.set('ViewOrigin', 0.0, 0.0);
+      // The page's, not the plugin's: the source writes straight colour, as
+      // Resolume reads a source, and this canvas is composited premultiplied,
+      // so the source's colour is multiplied by its alpha on the way in. The
+      // Over writes premultiplied already. Both the same at alpha 1.
+      if (!this.isEffect) {
+        gl.enable(gl.BLEND);
+        gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ZERO, gl.ONE, gl.ZERO);
+      }
       this.quad.draw();
+      gl.disable(gl.BLEND);
       for (let unit = 2; unit >= 0; unit -= 1) bindTexture(gl, unit, null);
       gl.activeTexture(gl.TEXTURE0);
     }
@@ -1273,6 +1282,7 @@ const mounted = mountDemo({
     'Loading: the plugin decodes its first world before its first frame, from inside its own bundle (or DLL). Here every world, the first included, is fetched and decoded in the page, so the first frames show the ground and nothing else until the Moon arrives (0.9 MB; Earth is 3.1 MB). As in the plugin, a world chosen mid-run leaves the last one on screen until the new one is up. The PNGs are decoded by a 16-bit decoder in plugin.js, not by the browser, which would hand back 8 bits and turn every map into 256 terraces.',
     'The CPU half is a PORT, not the plugin’s code: Controls.cpp (every mapping), SweepClock.cpp (the sweep, in passes, in double), Worlds.cpp’s dropdowns, decode and gap filler (Venus, Pluto and Charon are filled under their gaps exactly as the plugin fills them), the styles’ colours and the globe’s orientation, and the CPU half of ProcessOpenGL that turns them into uniforms. Only a reader checks the translation line by line. What is measured is the picture: demo/tools/crosscheck/ renders the plugin’s own harness (ihtest) and this page at the same settings and compares them. On 28 October 2026, served with the plugin’s full-size globes, twelve cases across both plugins, every style, globes, maps, places, Generated and the Over’s Clip came out with at least 99.979% of pixels within one level of 255 of the plugin’s, five of them 100.000% to three places; a page one frame late was 88.5% and fails. On the half-size globes it ships with, 99.68% to 99.98% at 1280 × 720. The details are in the repository’s AGENTS.md.',
     'The GPU half is not a port: the generate, intake, map, glow and composite passes are the plugin’s own GLSL, on the plugin’s formats where WebGL2 has them: the map’s two RGBA16F targets (EXT_color_buffer_float, without which the page stops and says so) and an RG16 heightfield, which needs EXT_texture_norm16. Without that the heights go into 32-bit float, which holds every 16-bit height exactly, or failing that half float, which terraces a gentle slope; the line under the picture says which. demo/tools/check_shaders.py fails the repository’s verify script if a character of the shaders, or the way they are joined, drifts.',
+    'Alpha: SW Isohypse writes straight (unpremultiplied) colour, because Resolume reads a source’s output as straight alpha, and the Over writes premultiplied, as Resolume hands an effect its clip and takes it back. This page’s canvas is composited as premultiplied, so the page multiplies the source’s colour by its alpha as it lands on the canvas: a blend around the plugin’s own composite, not a change to it. At Background 1 the source is opaque and the two are the same.',
     'Sweep Bars: no host tempo reaches a page, so a pass locked to bars runs on the plugin’s own fallback of 120 BPM in 4/4, which is what the plugin does in a host that sends no tempo. In Resolume it follows Resolume’s bars and two layers on the same setting agree. The plugin has no audio input, so nothing else is missing for want of one.',
     'Restart is FF_TYPE_EVENT in the plugin: here it is a toggle the page releases after one frame, one rising edge, which is what the plugin counts. Index Every and Seed are FF_TYPE_INTEGER (0 to 10, 0 to 999): here they are dropdowns of every value they take. Invert is a boolean. The About block is not on the panel.',
     'Switching the Plugin dropdown is a new instance, as it would be in Resolume, with that plugin’s own defaults: the Over starts on World Clip, with no Spin, 24 Lines and a higher Smooth. The Over has no Background (its ground is the clip, mixed in by Clip Show) and three more controls (Clip Show, Invert, Mix), shown only when it is chosen; Clip is in its World list only.',

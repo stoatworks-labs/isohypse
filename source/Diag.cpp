@@ -7,6 +7,8 @@
 
 #if defined( _WIN32 )
 	#include <windows.h>
+#else
+	#include <sys/stat.h>
 #endif
 
 namespace isohypse::diag
@@ -55,6 +57,13 @@ std::string logDirectory()
 #endif
 }
 
+/// Make the log folder one component at a time, WITHOUT a shell.
+///
+/// This was `std::system( "mkdir -p '...'" )`: a fork and a shell on the GL
+/// thread in InitGL (milliseconds, where a host is instantiating the next
+/// plugin), and a path with a quote in it -- a $HOME or an ISOHYPSE_LOG_DIR
+/// with an apostrophe -- ended the quoting early, so the folder was never made
+/// and every log line went nowhere. mkdir(2) is a syscall and quotes nothing.
 void createDirectories( const std::string& path )
 {
 #if defined( _WIN32 )
@@ -67,8 +76,14 @@ void createDirectories( const std::string& path )
 	}
 	CreateDirectoryA( path.c_str(), nullptr );
 #else
-	std::string command = "mkdir -p '" + path + "'";
-	(void)std::system( command.c_str() );
+	std::string partial;
+	for( size_t i = 0; i < path.size(); ++i )
+	{
+		partial += path[ i ];
+		if( path[ i ] == '/' && partial.size() > 1 )
+			(void)::mkdir( partial.c_str(), 0755 );
+	}
+	(void)::mkdir( path.c_str(), 0755 );
 #endif
 }
 
