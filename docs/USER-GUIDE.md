@@ -22,7 +22,7 @@ Style Neon with Hue 0.55, Longitude −80° and Spin 0, 3.3 seconds in. Bottom l
 Bottom right, SW Isohypse Over at its defaults on Resolume's own OrganicMotions_06 clip, two seconds
 in. Each panel is a whole 1280 × 720 frame at reduced size.*
 
-> **Before you rely on this:** it's at **v0.1.0**, the first release, and early days. It has been
+> **Before you rely on this:** this is **v0.1.1**, and it's still early days. It has been
 > loaded into **Resolume Arena 7.28.1 on macOS** (an Apple M4 Max on macOS 26.4.1) and driven there
 > over Arena's REST API: both plugins register (`SW Isohypse`, `IH01`, a source; `SW Isohypse
 > Over`, `IH02`, an effect), the source's 42 parameters arrive as declared, name for name, in order,
@@ -30,7 +30,9 @@ in. Each panel is a whole 1280 × 720 frame at reduced size.*
 > and stops dead when the tempo is paused, and the Over at Mix 0 hands back its clip bit for bit.
 > Arena's log and the plugin's stayed clean. That was the build before the About group gained its
 > User guide button and the Over stopped offering a Background control it never read (the source
-> now has 43 parameters and the Over 45); Arena hasn't seen this one.
+> now has 43 parameters and the Over 45); Arena 7.28.1 didn't see the later builds. **Arena 7.29**
+> on the same Mac has since listed and recalled all ten of v0.1.1's presets exactly over REST,
+> and drawn each one there as a still for a contact sheet. None was watched moving.
 >
 > Everything else was measured offline by a harness (`ihtest`) that drives the plugins' own class in
 > a headless GL context on the same Mac's GPU, and `tools/verify.sh` passes. A ramp crosses as many
@@ -42,16 +44,19 @@ in. Each panel is a whole 1280 × 720 frame at reduced size.*
 > the shipped code are all caught, all 9 globes and 22 places load and draw, and all 41 controls
 > changed the picture in the harness's sweep, each of the 37 the Over shares with the source
 > changing the Over's picture too. Nine of the checks pass again on Apple's software
-> renderer.
+> renderer. From v0.1.1 it also checks that the source's see-through pixels carry straight
+> colour, that Resolume's drawing state comes back exactly as it was handed over, and that a
+> moment drawn three times, as Resolume does, gives the same frame byte for byte.
 >
-> **On Windows** it has been in Resolume too. The fleet's Arena gate ran CI's release build in
+> **On Windows** it has been in Resolume too. The fleet's Arena gate ran a build of v0.1.0 in
 > Resolume Arena 7.27.1 on software rendering, with no GPU: both plugins load, register (`IH01` a
 > source, `IH02` an effect) and render, every control matches its name, order, type, range and
 > default, and Arena's log stayed clean: 15 checks passed and none failed. Against still pictures,
 > 34 of the source's 35 testable controls and all 38 of the Over's changed the picture; Spin turns
 > the globe, so a still can't pin it down, and Sweep Time and Sweep Bars only set a moving sweep's
 > pace. Software rendering says nothing about a GPU or about speed, and no GPU but this one Mac's
-> has run it. Try it on a spare layer before you put it in a show.
+> has run it. v0.1.1 on Windows: WINDOWS_PENDING. Try it on a spare layer before you put it in a
+> show.
 >
 > This codebase was created with AI assistance, directed and reviewed by a human author.
 
@@ -63,7 +68,7 @@ Every download has both plugins in it: **SW Isohypse** (a source) and **SW Isohy
 effect), as `Isohypse.bundle` and `Isohypse Over.bundle` on macOS and `Isohypse.dll` and
 `Isohypse Over.dll` on Windows, along with `ATTRIBUTIONS.md` and `SOURCES.md`, which carry the maps'
 credits. Get them from the
-[`v0.1.0` release on GitHub](https://github.com/stoatworks-labs/isohypse/releases/tag/v0.1.0) or the
+[latest release on GitHub](https://github.com/stoatworks-labs/isohypse/releases/latest) or the
 [project page](https://stoatworks-labs.com/software/isohypse/), drop both into Resolume's effects
 folder and restart Resolume:
 
@@ -448,9 +453,12 @@ lines) over a wave about 90 pixels long. It's subtle, a slightly unsteady hand t
 monitor up close. It's fixed to the screen, so it doesn't jitter.
 
 **Background** (0 to 1; default 1). The style's ground behind the source's world: 1 is opaque
-black or paper, 0 leaves the world on transparency to layer over something else (premultiplied, as
-Resolume expects of a source). A globe brings its disc with it either way. The source only: the
-Over's ground is always opaque, and Clip Show does that job there.
+black or paper, 0 leaves the world on transparency to layer over something else, in straight colour
+(not multiplied by its transparency), which is how Resolume reads a source. A globe brings its disc
+with it either way. The source only: the Over's ground is always opaque, and Clip Show does that job
+there. Before v0.1.1 the source wrote premultiplied colour, Resolume multiplied it by the
+transparency a second time, and below 1 the soft edges of the lines and the glow came out dark. At
+1 nothing has changed.
 
 ### Generated
 
@@ -584,6 +592,69 @@ that changes over a minute or so. Step Seed for another.
 
 ---
 
+## Presets in Resolume's preset menu
+
+From v0.1.1, Resolume's own preset menu, the dropdown at the top of the panel, has five presets for
+each plugin. Isohypse has no Preset control of its own, so all ten are Arena-only. They set the look
+and the sweep and leave the world alone, so each works on whatever World you've chosen.
+
+**SW Isohypse**, under Sources:
+
+- **Pen Plot**: *The pen plotter's finished sheet* above. Style *Plotter*, Sweep *Off*, Glow 0,
+  Wobble 0.5: every contour in ink on cream paper, from a slightly unsteady hand.
+- **Atlas**: *The atlas* above. Style *Survey*, Tints 1, Shade 0.6, Sweep *Off*: each band coloured
+  by its height, with hill-shading. For the recipe's whole Earth, set World to *Earth* and View to
+  *Map* yourself.
+- **Neon Scan**: Style *Neon*, Hue 0.55: pale blue lines and a warm white sweep on a *Bounce*, up for
+  eight seconds and down for eight, with a longer Trail (0.5) and a lower Floor (0.15).
+- **Tide**: *The sea comes in*, on a *Bounce* instead of Manual. Style *Survey*, Flood 1, Floor 1,
+  Sweep Time 30 seconds (0.747) and Sweep Glow 0.3: the blue flood rises through the world for 30
+  seconds and falls back for 30, with every contour drawn throughout.
+- **Living Map**: Style *Ink*, Height Colour 1, Sweep *Off*, Flow 0.68: every line in its height's
+  colour, creeping uphill half an interval a second while the world stays put. *A still map that
+  moves*, in colour.
+
+**SW Isohypse Over**, under Video Effects:
+
+- **Contours Only**: *Your footage as terrain* above, the lines alone. Clip Show 0, Floor 1, Sweep
+  *Off*: every contour drawn all the time, on black.
+- **Neon Logo**: *A logo in neon contours* above. Clip Show 0, Style *Neon*, Smooth 0.75, Sweep
+  *Bounce*.
+- **Topo Overlay**: the whole clip (Clip Show 1) under contours in their height's colour (Height
+  Colour 1): 30 Lines (0.467), 2 pixels wide (0.5), Glow 0.15, Sweep *Off*.
+- **Plotter Trace**: the clip as a pen plot. Clip Show 0, Style *Plotter*, Glow 0, Wobble 0.5, Sweep
+  *Off*: ink on cream paper.
+- **Scanner**: Style *Neon*, Hue 0.55, over a dimmed clip (Clip Show 0.3): a bright sweep (Sweep Glow
+  0.9) climbing every four seconds (Sweep Time 0.379), with a long Trail (0.6), a low Floor (0.1)
+  and Glow 0.2.
+
+A control a preset doesn't name goes to its default: the Over's presets don't name Sea Fill or
+Depths, so they put both at 0.5. `presets/arena.json`, in the source, has the exact names and
+values; *The controls* says what each value does.
+
+What they leave alone:
+
+- the framing and the world: **World**, **Place**, **View**, **Longitude**, **Latitude**, **Zoom**,
+  **Rotation** and **Spin**;
+- the Generated world's identity: **Terrain**, **Seed**, **Feature Size**, **Roughness**, **Sea** and
+  **Morph**;
+- **Sweep Bars**, which is tempo routing. While it's on anything but *Free*, a preset's Sweep Time is
+  ignored and the pass follows your bars;
+- **Sweep Level**, Manual's fader (no preset uses Manual);
+- **Background** on the source, and **Invert**, **Mix** and Arena's own Opacity on the Over.
+
+**Restart** is an event, not a setting, so no preset stores it.
+
+There's nothing to install. The first time Arena or Avenue loads Isohypse, it writes them into
+`Documents/Resolume Arena/Presets/Sources/SW Isohypse/` and
+`Documents/Resolume Arena/Presets/Video Effects/SW Isohypse Over/` (Avenue's own folders in Avenue)
+before Resolume reads those folders, so they're there on the first launch. Loaded anywhere but
+Resolume, it writes nothing. Isohypse only replaces a preset it wrote and you haven't changed: edit
+one and yours stays, delete one and it stays gone. Delete a plugin's folder to get its presets back,
+or set the environment variable `STOATWORKS_ARENA_PRESETS=off` to stop it writing anything.
+
+---
+
 ## Time and tempo
 
 This is what the code does and the harness exercises; Arena has only been seen to follow it as far
@@ -652,7 +723,20 @@ Windows  %LOCALAPPDATA%\isohypse\logs\isohypse.YYYY-MM-DD.log
 ```
 
 It records the GL vendor, renderer and version at load, where it's reading the maps from, each
-world as it loads, a shader that failed and a map it couldn't read.
+world as it loads, a shader that failed and a map it couldn't read. From v0.1.1 the log folder is
+made directly rather than by starting a shell, so on macOS an apostrophe in your home folder's name
+(or in `ISOHYPSE_LOG_DIR`, if you point the log somewhere else) no longer stops the log being
+written.
+
+Before v0.1.1 there was a third cause: a host that left a pixel-upload buffer bound made every frame
+fail with a GL error, and the layer stayed empty. From v0.1.1 both plugins set their own drawing
+state for their passes and give Resolume's back exactly as they found it, when they load as well as
+on every frame.
+
+**The lines' edges and the glow look dark over the layer below** (SW Isohypse at Background below
+1). From v0.1.1 they shouldn't: the source now writes the straight colour Resolume expects of a
+source, where before Resolume multiplied it by the transparency twice. If you still see it, it's a
+bug worth reporting, with the host and version.
 
 **It isn't in the browser.** Check the folder under *Installing*, and that Resolume was restarted.
 
@@ -699,8 +783,13 @@ Turn Lines up, or lift the clip's levels before the Over.
 
 ## Known limits
 
-- **Windows on software rendering only.** Resolume on Windows has run it on a GPU-less machine,
-  so nothing says how fast it is on a real graphics card there.
+- **Windows on software rendering only.** Resolume on Windows has run a build of v0.1.0 on a
+  GPU-less machine, so nothing says how fast it is on a real graphics card there. v0.1.1 on
+  Windows: WINDOWS_PENDING.
+- **In Resolume on macOS, only driven over REST.** Arena 7.28.1 drove an early build; Arena 7.29
+  has listed, recalled and drawn v0.1.1's presets as stills. Nobody has watched it moving in
+  Arena's window or used it in a show, and the v0.1.1 fixes are proven by the harness, not in
+  Resolume.
 - **Only ever run on one GPU**, an Apple M4 Max, plus Apple's software renderer, although the macOS
   build has an Intel slice.
 - **The maps' own resolution.** Earth is about 10 km a pixel and the Moon about 5; a place is 512
@@ -720,7 +809,8 @@ Turn Lines up, or lift the clip's levels before the Over.
   included.
 - **Wobble is subtle**: 4 pixels at most at 1080 lines.
 - **No audio input.** Map Restart, Sweep Level and the rest to Resolume's audio analysis, BPM or cues.
-- **No presets.** Resolume saves parameter presets itself. There is a
+- **No Preset control.** The ten presets are only in Resolume's own menu (see *Presets in
+  Resolume's preset menu*), and Resolume saves your own presets itself. There is a
   [browser demo](https://isohypse-demo.stoatworks-labs.com/) to try it before installing: the
   plugin's own shaders and maps (the globes at half the resolution) with every control, but a
   browser, not Resolume, and it says what it leaves out.

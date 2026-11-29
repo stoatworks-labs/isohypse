@@ -12,6 +12,11 @@ level by level. Nothing of his is used here but the idea; the code and the look 
 
 An isohypse is a line of equal height: the cartographer's word for a contour.
 
+Public at github.com/stoatworks-labs/isohypse, released at **v0.1.0** on 2026-10-28.
+**v0.1.1** adds Arena-native presets (ten, below) and the fixes under "Resolume's habits,
+found for v0.1.1". On macOS Arena 7.29 has listed, recalled and drawn the presets over REST,
+and nothing more; v0.1.1 on Windows: WINDOWS_PENDING.
+
 ## The one idea
 
 A contour is where the height is a whole number of intervals. Call the height in
@@ -93,12 +98,77 @@ order of pen; with Flood up, it is the sea rising.
   "Gateway BOTNET Filter Alert"): the Moon came from imbrium.mit.edu (the LOLA team's copy
   of the same PDS volume), Mars from the USGS MOLA mosaic, range-read row pairs only.
 
+## Resolume's habits, found for v0.1.1
+
+The straight colour, the GL state and the shell were real defects, each with a check that
+fails on v0.1.0's code: run against it, `--alpha`, `--state` and `--construct` failed 24 of
+their 41 checks, 21 of them `--state`'s 29. The rest are traps met on the way.
+
+- **Resolume reads a SOURCE's output as straight colour**, and hands an effect
+  premultiplied colour and reads its output the same way (measured across the fleet in
+  Arena 7.29). The composite wrote the source premultiplied (`s * o.a`), so wherever
+  Background below 1 left it see-through Resolume multiplied by alpha a second time and
+  the lines' soft edges and the glow went dark: partly covered pixels up to 0.98 off in
+  `--alpha`, 0 now (bound 0.002). The source writes `vec4( s, o.a )`; the Over stays
+  premultiplied in and out. Opaque output is byte-identical in 9 looks. The demo's canvas
+  is premultiplied, so the page multiplies the source's straight colour by its alpha on
+  the way in (see *The browser demo*), and `ihtest`'s PNG and `--pipe` writers do the same
+  for the source, over black. mutate.sh's `--alpha` mutant now multiplies the straight
+  colour by alpha again (still 13 mutants).
+- **The `ffglex::Scoped*` helpers reset bindings to 0, not to the host's.**
+  `ScopedShaderBinding`, the passes' own unbinding and `FFGLScreenQuad::Initialise` left
+  the host with no program, units 0-2 unbound and, from InitGL, no vertex array or array
+  buffer; the composite binding `GL_FRAMEBUFFER` moved the host's READ framebuffer to its
+  draw one. radar's `SavedGLState`/`ScopedGLState` covered only ProcessOpenGL, and never
+  set the colour mask, so a host's mask reached the passes. **`HostGLState`
+  (`source/GLState.h`) wraps InitGL, ProcessOpenGL and DeInitGL**: it saves the viewport,
+  clear colour, colour mask, blend function and enables, program, vertex array, array,
+  pack and unpack buffers, draw and read framebuffers, pixel-store alignments and row
+  lengths, units 0-2's textures and the active unit; sets blend, depth, scissor and cull
+  off, every colour channel on, no pixel buffer bound and row lengths 0 for the passes; and
+  puts it all back in its destructor, so every early return does too. The composite binds
+  units 0-2 (`kUnits`); bind a fourth and widen it.
+- **A host-bound `GL_PIXEL_UNPACK_BUFFER` breaks `glTexImage2D( …, nullptr )`**: the null
+  pointer becomes an offset into the host's buffer, a target's empty upload read from it,
+  GL error 0x0502, and ProcessOpenGL failed (a world's upload would read from an offset
+  into it too). `HostGLState` unbinds it for the passes.
+- **`--state` dirties all of it first**, before every ProcessOpenGL, in four passes (what a
+  host keeps bound; what would change a pass; pixel buffers and row lengths; all at once)
+  on three cases (the Moon with Glow, Generated morphing, the Over on its clip), then
+  InitGL and DeInitGL of both plugins: every item must come back on every draw and the
+  picture must be the clean state's. 29 checks on the GPU.
+- **Apple's software renderer is not bit-for-bit repeatable.** The same draws run again
+  differ by a half-float step (3.6e-5) in thousands of values (19,652 on the Moon over two
+  frames), and now and then one 8-bit pixel tips a step. That made the first two verify
+  runs fail intermittently. `Sameness` allows half an 8-bit step there and only there; the
+  GPU stays bit for bit. A real fault (a leaked blend or mask, the wrong texture, a bad
+  upload) moves whole steps.
+- **Generated's map takes about 20 s a frame on the software renderer**, so there `--state`
+  runs only its all-at-once pass, over two frames: 11 checks.
+- **No shell at load.** `diag::createDirectories` ran `std::system( "mkdir -p '…'" )` from
+  InitGL: a fork and a shell on the GL thread, and a quote in `$HOME` or `ISOHYPSE_LOG_DIR`
+  ended the quoting, so no folder and no log. Now mkdir(2), one component at a time. The
+  constructor was already quick (about 0.1 ms for the first, on v0.1.0's code) and does not
+  call `diag::init`, but **inside Resolume the first constructor installs the bundled
+  presets** (`installBundled`), which touches the disk, and its logger (`presetLog`) calls
+  `diag::init` itself so the line is not lost. Never write that the constructor touches no
+  disk. The About buttons still open a browser through `std::system`; leave them.
+- **`--construct` must time the process's first `IsohypsePlugin`**, so `main()` runs it
+  before every other check, and for `--construct` and `--all` points `ISOHYPSE_LOG_DIR` at
+  a fresh temporary folder named `it's the log`, removed afterwards.
+- **`--millis` passed on v0.1.0's code too, and v0.1.1 changed nothing in the clock.** It
+  and the repeat-draws step are guards, not fixes: Resolume draws each instant two or more
+  times at one SetTime and sends milliseconds, and nothing may move per call.
+
 ## Open questions
 
-- Loaded in Resolume only on macOS (Arena 7.28.1, 27 October 2026, over REST: see the
-  README's Status). On Windows the DLLs are built and loaded in CI (`tools/wincheck.ps1`:
-  info, parameters, every RCDATA world byte for byte) but have never drawn a frame, there
-  being no GL on the runner, nor met Resolume. In Arena a source clip keeps the resolution it was made at when the
+- In Resolume on macOS: Arena 7.28.1 (27 October 2026, a build before v0.1.0, over REST:
+  see the README's Status), and Arena 7.29 (29 November 2026, v0.1.1): the ten presets
+  listed, recalled exactly and drawn as stills, nothing else re-run. On Windows, a build of
+  v0.1.0 met Arena 7.27.1 in the fleet gate on win-lab (software rendering, 15 passed, 0
+  failed; see the README); v0.1.1 on Windows: WINDOWS_PENDING. CI builds and loads the DLLs
+  (`tools/wincheck.ps1`: info, parameters, every RCDATA world byte for byte), but a runner
+  has no GL, so nothing there draws a frame. In Arena a source clip keeps the resolution it was made at when the
   composition is resized, and a clip smaller than the composition reaches an effect inset
   in a composition-sized frame: both Arena's, both look like plugin bugs at first sight.
 - The data is 40.5 MB (Earth alone 11.9 MB) and each bundle carries all of it. Earth at
@@ -109,7 +179,7 @@ order of pen; with Flood up, it is the sea rising.
   doesn't mind).
 - The sweep covers the world's whole range; zoomed into a region, most of a pass is spent
   out of view. A "Sweep Range: view" would need the visible range, a reduction per frame.
-- No presets.
+- No Preset control: the ten presets are Arena-only (see *Arena-native presets*).
 
 ## The browser demo (2026-10-28)
 
@@ -146,6 +216,13 @@ reader of it must know:
   ground alone until the Moon arrives; a new world leaves the old one up, as the plugin does.
 - **No host tempo**: Sweep Bars runs on the plugin's own 120 BPM fallback. Restart is a toggle
   the page releases after one frame; Index Every and Seed are dropdowns of every value.
+- **Alpha (v0.1.1).** The source writes straight colour, as Resolume reads a source, and the
+  page's canvas is composited premultiplied, so `plugin.js` wraps the composite draw of the
+  source in a blend (`blendFuncSeparate( SRC_ALPHA, ZERO, ONE, ZERO )`) that multiplies its
+  colour by its alpha on the way in: the page's, not the plugin's, and the same at alpha 1.
+  The Over writes premultiplied already. `shaders.js` was regenerated for the composite's
+  change, and the differences list has an "Alpha:" entry. The Arena presets are not on the
+  page (they are Resolume's menu, not a control).
 - **The page's own `differences` list says all of this on the page.** Keep it true.
 
 How it was verified, and how to again (it needs this Mac's GPU, Chrome and node, so verify.sh
@@ -171,3 +248,52 @@ does not run it):
   24), its World list with Clip, its Clip group and no Background; `?embed=1` drew the Moon
   bare at 1280 × 720 and `?embed=1&plugin=over&world=0&clip=ramp&style=2` Earth in Neon over
   the ramps; a 390 px wide window had no sideways scroll; `tools/` was not served.
+
+## Arena-native presets (v0.1.1)
+
+Ten presets in Resolume's own preset menu, written by the fleet kit
+(`~/Projects/infrastructure/stoatworks-backend/resolume-presets/`), five for each plugin.
+SW Isohypse, in `presets/arena/Sources/SW Isohypse/`: Pen Plot and Atlas (the guide's
+recipes), Neon Scan, Tide (the guide's "the sea comes in" on a Bounce: Survey, Flood 1,
+Floor 1, 30 s a pass) and Living Map. SW Isohypse Over, in
+`presets/arena/Video Effects/SW Isohypse Over/`: Contours Only and Neon Logo (the guide's
+recipes), Topo Overlay, Plotter Trace and Scanner. The source's were drawn for the contact
+sheet on its default world, the Moon.
+
+- **There is no Preset control, so every preset is Arena-only and
+  `presets/arena.json` is written by hand.** Edit it, then run
+  `python3 ~/Projects/infrastructure/stoatworks-backend/resolume-presets/arena_presets.py build <worktree>`,
+  which writes `presets/arena/**.xml`. `cmake/ArenaPresets.cmake`
+  (`arena_presets_embed(isohypse_core … IH01)`) compiles that in, so commit both: the
+  build needs nothing but CMake. It is embedded in the core, so both bundles carry all ten
+  and the first instance of either plugin writes both folders, under one ledger keyed
+  `IH01`. verify.sh's "Arena presets" step runs the kit's `build . --check` and fails if
+  the XML is stale; it is skipped loudly when the kit is missing (`ARENA_PRESETS_KIT`
+  overrides the path to `arena_presets.py`).
+- **Choices are written by option NAME** ("Plotter", "Bounce"), looked up in
+  `presets/arena-schema.json`'s stored values, never by position.
+- **`keep` (no preset touches them):** the framing and the world (World, Place, View,
+  Longitude, Latitude, Zoom, Rotation, Spin); Sweep Bars, which is tempo routing (a
+  preset's Sweep Time is ignored while it isn't Free); Sweep Level, Manual's fader (no
+  preset uses Manual); the Generated world's identity (Terrain, Seed, Feature Size,
+  Roughness, Sea, Morph); Background on the source; Invert, Mix and Arena's Opacity on the
+  Over. Restart is an event and is never stored; the About block is text and buttons and is
+  never carried.
+- **A control a preset doesn't name goes to its default**: `build` writes every non-kept
+  control. The source's presets name all twenty; the Over's leave out Sea Fill and Depths,
+  which therefore go to 0.5.
+- **Against a running Arena:** `arena_presets.py harvest <worktree>` re-reads the control
+  list into `presets/arena-schema.json` (redo it when a control changes); `check` and
+  `shots` need Arena restarted on the new build, because it reads the preset folder once,
+  at startup.
+- **The install:** the constructor calls `installBundled` once per process, only inside
+  Arena or Avenue (so the constructor does touch the disk there). It replaces only a preset
+  it wrote and the user hasn't edited, and never deletes one, so a renamed or dropped
+  preset stays on users' disks: keep the names stable. `STOATWORKS_ARENA_PRESETS=off`
+  stops it. `source/ArenaPresets.{h,cpp}` and `cmake/ArenaPresets.cmake` are vendored by
+  the kit's `sync.sh`: fix the master, never here.
+- Names are file names: Arena drops commas from a listed name, and the kit's `build`
+  refuses one.
+- In Arena 7.29 on macOS (29 November 2026) all ten were listed, recalled exactly
+  (`check`) and drawn as stills for a contact sheet (`shots`), the source's on the Moon,
+  never watched moving.

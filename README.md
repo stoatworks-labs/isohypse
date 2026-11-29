@@ -4,13 +4,14 @@
 > (Anthropic), directed and reviewed by a human author. It has been loaded into
 > **Resolume Arena 7.28.1 on macOS** and driven there over Arena's REST API: both plugins
 > register, every one of the source's controls changes Arena's output, Sweep Bars follows
-> Arena's own tempo, and the Over at Mix 0 hands back its clip bit for bit. On Windows the
-> fleet's Arena gate ran the release build in **Resolume Arena 7.27.1**, on software
-> rendering: 15 checks passed, none failed, and every testable control but Spin changed the
-> picture. Everything else
-> below is measured by an offline harness that drives the real plugin classes in a
-> headless GL context on this Mac's GPU: a ramp crosses **exactly** the number of contours it should,
-> each **within 0.013 px** of where the arithmetic puts it; a contour is the same width,
+> Arena's own tempo, and the Over at Mix 0 hands back its clip bit for bit. **Arena 7.29 on
+> the Mac** has since listed and recalled all ten of v0.1.1's presets over REST, and drawn
+> each one there for a contact sheet. On Windows the fleet's Arena gate ran a build of v0.1.0
+> in **Resolume Arena 7.27.1**, on software rendering: 15 checks passed, none failed, and
+> every testable control but Spin changed the picture. v0.1.1 on Windows: WINDOWS_PENDING.
+> Everything else below is measured by an offline harness that drives the real plugin
+> classes in a headless GL context on this Mac's GPU: a ramp crosses **exactly** the number
+> of contours it should, each **within 0.013 px** of where the arithmetic puts it; a contour is the same width,
 > **within 3%**, on slopes eight times apart; every contour's strength behind the sweep
 > matches the CPU's own model of the sweep **within 0.0005**, in all five modes; and
 > Everest, the Mariana Trench, Olympus Mons, Hellas, Maxwell Montes and the Moon's far-side
@@ -129,7 +130,8 @@ Gas giants have no ground to contour. Jupiter was asked.
 - **Look:** Style (*Ink*, *Plotter*, *Neon*, *Survey*), Hue (the sweep's colour, and the
   lines' in Neon), Height Colour, Glow, Shade (hill-shading), Tints (each band between two
   contours in its height's colour), Wobble (a hand on the pen), Background (the source
-  only: 0 leaves the world on transparency, to layer; the Over's ground is its clip).
+  only: 0 leaves the world on transparency, to layer, in straight colour as Resolume reads
+  a source; the Over's ground is its clip).
 - **Generated:** Terrain, Seed, Feature Size, Roughness, Sea, Morph.
 - **Clip** (the Over only): Clip Show (how much of the picture stays under the lines),
   Invert, Mix.
@@ -139,14 +141,90 @@ added); after that a new world is decoded in the background and the old one stay
 screen until it is ready, so changing World mid-show doesn't drop to black. Earth takes a moment longer than the
 others; it has a sea floor.
 
+## Presets in Resolume's preset menu
+
+From v0.1.1, Resolume's own preset menu (the dropdown at the top of the panel) has five
+presets for each plugin, ten in all. Isohypse has no Preset control, so all ten are
+Arena-only. They set the look and the sweep and leave the world alone, so each works on
+whatever World you have chosen.
+
+**SW Isohypse**, under Sources:
+
+- **Pen Plot**: the guide's pen plotter's finished sheet. Plotter, Sweep Off, Glow 0,
+  Wobble 0.5: every contour in ink on cream paper, from a slightly unsteady hand.
+- **Atlas**: the guide's atlas. Survey with Tints 1 and Shade 0.6, Sweep Off: each band
+  coloured by its height, with hill-shading.
+- **Neon Scan**: Neon with Hue 0.55, pale blue lines, and a warm white sweep on a Bounce,
+  up and down every eight seconds, with a longer Trail (0.5) and a lower Floor (0.15).
+- **Tide**: the guide's "the sea comes in", on a Bounce instead of Manual. Survey, Flood 1,
+  Floor 1, a 30-second Sweep Time and a softer Sweep Glow (0.3): the blue flood rises
+  through the world for 30 seconds and falls back for 30, every contour drawn throughout.
+- **Living Map**: Ink with Height Colour 1, Sweep Off and Flow 0.68: every line in its
+  height's colour, creeping uphill half an interval a second while the world stays put.
+
+**SW Isohypse Over**, under Video Effects:
+
+- **Contours Only**: the guide's footage as terrain, lines alone. Clip Show 0, Floor 1,
+  Sweep Off: every contour drawn all the time, on black.
+- **Neon Logo**: the guide's logo in neon contours. Clip Show 0, Neon, Smooth 0.75, Sweep
+  Bounce: a white logo on black becomes neon rings that the sweep runs up and down.
+- **Topo Overlay**: the whole clip (Clip Show 1) under contours in their height's colour
+  (Height Colour 1), 30 Lines 2 px wide, a little Glow (0.15), Sweep Off.
+- **Plotter Trace**: the clip as a pen plot. Clip Show 0, Plotter, Glow 0, Wobble 0.5,
+  Sweep Off: ink on cream paper.
+- **Scanner**: Neon with Hue 0.55 over a dimmed clip (Clip Show 0.3), a bright sweep
+  (Sweep Glow 0.9) climbing every four seconds, a long Trail (0.6) and a low Floor (0.1).
+
+`presets/arena.json` has the exact names and values; the [user guide](docs/USER-GUIDE.md)
+says what each control does. A control a preset doesn't name goes to its default: the
+Over's presets don't name Sea Fill or Depths, so they put both at 0.5.
+
+What the presets leave alone: the framing and the world (World, Place, View, Longitude,
+Latitude, Zoom, Rotation, Spin) and the Generated world's identity (Terrain, Seed, Feature
+Size, Roughness, Sea, Morph); Sweep Bars, which is tempo routing, so while it isn't Free a
+preset's Sweep Time is ignored; Sweep Level, Manual's fader, which no preset uses;
+Background on the source; and Invert, Mix and Arena's own Opacity on the Over. Restart is
+an event, not a setting, so no preset stores it.
+
+There's nothing to install: the first time Arena or Avenue loads Isohypse, it writes them
+into `Documents/Resolume Arena/Presets/Sources/SW Isohypse/` and
+`Documents/Resolume Arena/Presets/Video Effects/SW Isohypse Over/` (Avenue's own folders in
+Avenue) before Resolume reads those folders. Loaded anywhere but Resolume, it writes
+nothing. Isohypse only replaces a preset it wrote and you haven't changed: edit one and
+yours stays, delete one and it stays gone. Delete a plugin's folder to get its presets
+back, or set `STOATWORKS_ARENA_PRESETS=off` to stop it writing anything.
+
 ## Status
 
-**v0.1.0, released 28 October 2026: early days.**
+**v0.1.1, and still early days.** v0.1.0 came out on 28 October 2026. v0.1.1 adds the
+presets above, and:
+
+- **SW Isohypse on a transparent background now layers correctly.** Resolume reads a
+  source's output as straight colour, and Isohypse was writing premultiplied, so with
+  Background below 1 the soft edges of the lines and the glow came out dark. At
+  Background 1 it looks exactly as before (byte for byte, in nine looks). The Over is
+  unchanged: premultiplied in and out, as Resolume hands an effect its clip.
+- **Both plugins hand Resolume's drawing state back exactly as they found it**, when they
+  load as well as on every frame, and keep drawing when Resolume has a pixel-upload buffer
+  bound. Before, they left textures, the program and the framebuffer read from changed,
+  let a colour mask Resolume had set reach their picture, and with a pixel-upload buffer
+  bound failed with a GL error and drew nothing.
+- **On macOS the log is written even when your home folder or the log path has an
+  apostrophe in it**, and loading no longer starts a shell: the log folder is made
+  directly.
+
+**macOS, v0.1.1 in Resolume Arena 7.29**, 29 November 2026, over Arena's REST API: all ten
+presets are listed under their plugins and each recalls exactly the values
+`presets/arena.json` asks for, read back through the API (`arena_presets.py check`). Each
+was drawn there as a still for a contact sheet (`arena_presets.py shots`), the source's on
+its default world, the Moon, and the Over's on a test picture. None was watched moving, and
+the fixes above are proven by the harness, not in Resolume.
 
 ### Measured offline, on macOS
 
 `tools/verify.sh` passes on this machine (Apple M4 Max, macOS 26.4.1) against a fresh
-universal Release build (27 October 2026). What it establishes:
+universal Release build of v0.1.1 (29 November 2026; v0.1.0's on 27 October). What it
+establishes:
 
 | check | result |
 | --- | --- |
@@ -161,12 +239,18 @@ universal Release build (27 October 2026). What it establishes:
 | `--async` | the plugin's own loading: the Moon on the very first frame; switched to Earth, every frame until Earth is up (~110 ms) still draws the Moon |
 | `--globe` | the disc's radius within **0.001 px** of 0.92 × Zoom × half the height; its limb antialiased |
 | `--clock` | a pass in Sweep Time to **1e-9**; Restart; a pass on 1 and 4 bars follows a synthetic host's bar phase to **3e-8** of a pass |
-| `--alpha`, `--state`, `--resize` | transparent off the world with Background 0, premultiplied; the host's GL state comes back; a new raster under a running instance |
+| `--alpha` | the source at Background 0 transparent off the world and opaque on a globe's disc; from v0.1.1, every partly covered pixel (a line's soft edge, the glow off the lines) carries its own colour **straight**, as Resolume reads a source, within 0.002 (v0.1.0 was 0.98 off); the Over premultiplied in and out on a keyed clip: at Mix 0 the clip back exactly, alpha and all, at Mix 0.5 no pixel brighter than its alpha, at Mix 1 opaque, and a keyed clip contoured as the clip over black |
+| `--state` | from v0.1.1: before every draw, a host state that is none of the defaults (textures on four units, a program, a vertex array, buffers and a read framebuffer of its own; additive blending, a depth test, a scissor, culling, only red written; pixel pack and unpack buffers with row lengths; then all of it at once), on the Moon with Glow, Generated morphing and the Over on its clip: every item comes back on every draw and the picture is the clean state's **bit for bit**; InitGL and DeInitGL of both plugins with all of it dirty hand it all back; no GL error. v0.1.0 failed 21 of the 29 |
+| `--resize` | a new raster under a running instance |
+| `--construct` | from v0.1.1: 50 instances of both plugins, the first under 1 ms, and none makes the log folder; the first InitGL makes it, without a shell, at a path with an apostrophe in it (`it's the log`), and the log says the plugin loaded. v0.1.0's shell never made that folder |
+| `--millis` | from v0.1.1: Resolume's clock, SetTime in milliseconds paced in real time, each instant drawn three times, the host 0.4 s ahead: both plugins settle on milliseconds within ten frames, the switch onto the host's clock moves the sweep by under 1.5 frames' worth, every frame after it is the host's step to 1e-9 of a pass, and the three draws of an instant agree exactly |
+| repeat draws | from v0.1.1: 90 frames drawn once and three times an instant (`--repeat 3`), on Generated morphing, spinning, flowing, bouncing and restarted, on the Over's clip as the map, and on the Moon turning over the clip: **byte for byte** the same |
 | `--controls` | all **41** controls change the picture where they should, and each of the **37** the Over shares with the source changes the Over's picture too |
 | `--negative` | **5** deliberately wrong models, **5** caught |
 | mutation | **13** one-character mutants of the shipped GLSL and C++, **13** caught |
 | shaders | all 7 compile through `glslc`, not merely through Apple's driver |
-| software renderer | `--lines`, `--width`, `--flat`, `--sweep`, `--trail`, `--globe`, `--alpha`, `--state` and `--clock` pass again on Apple's software renderer |
+| software renderer | `--lines`, `--width`, `--flat`, `--sweep`, `--trail`, `--globe`, `--alpha`, `--state` and `--clock` pass again on Apple's software renderer. There `--state` runs only its all-at-once pass, over two frames (Generated's map takes about 20 s a frame on it), and a picture may differ from another by up to half an 8-bit step, the renderer's own drift; on the GPU every comparison is bit for bit |
+| Arena presets | from v0.1.1: the preset XML compiled into both plugins is what `presets/arena.json` says (the preset kit's `build . --check`) |
 | the bundles | both universal (`x86_64 arm64`), export `plugMain`, ad-hoc sign, carry all 31 maps; `oxbow` reports `SW Isohypse` / `IH01` / `source` and `SW Isohypse Over` / `IH02` / `effect` and renders 120 frames through both, reading the maps from the bundle |
 
 ### In Resolume Arena, on macOS
@@ -192,7 +276,8 @@ frame with the clip inset in it, so the Over's worlds draw past the clip's edges
 Those runs were of the build before registration. Since then the About block has gained
 its *User guide* button, and the Over no longer lists Background, which it never read (its
 ground is the clip, mixed in by Clip Show): the source has 43 parameters and the Over 45,
-and Arena hasn't seen that build.
+and Arena 7.28.1 hasn't seen that build. Arena 7.29 has loaded v0.1.1, but only to list,
+recall and draw its presets (see Status); the checks in this table haven't been run on it.
 
 **Cost** on this Mac's GPU (`ihtest --bench`, ms a frame, `glFinish` timed):
 
@@ -228,11 +313,11 @@ failed, 2 skipped.** Against still pictures, 34 of the source's 35 testable cont
 38 of the Over's changed the picture; Spin was inconclusive, as a turning globe never holds
 still, and Sweep Time and Sweep Bars set the pace of a moving sweep, which two stills can't
 show (Arena on macOS followed them by motion). Software rendering says nothing about a GPU or
-about speed.
+about speed. v0.1.1 on Windows: WINDOWS_PENDING.
 
 **Not tested anywhere else.** No GPU but this Mac's has run it. The user guide is
-[docs/USER-GUIDE.md](docs/USER-GUIDE.md); there are no presets.
-Each bundle carries every map, 40 MB of them.
+[docs/USER-GUIDE.md](docs/USER-GUIDE.md). There's no Preset control: the presets are only in
+Resolume's own menu (above). Each bundle carries every map, 40 MB of them.
 
 ## Browser demo
 
@@ -284,14 +369,24 @@ The harness is `build/ihtest`:
 ```
 
 ```bash
+./build/ihtest --construct --alpha --state --millis
+```
+
+```bash
 tools/verify.sh
 ```
 
 `tools/verify.sh` is everything: shader hygiene, `glslc`, a fresh universal build with no
 warnings, both bundles through `lipo` and their plists, every map inside each, every check
-on this GPU and most of them again on Apple's software renderer, the pipe, the negative
-controls, the mutants and the bench. `CLAUDE.md` lists what each check measures; `AGENTS.md` says why
-the plugin is built the way it is.
+on this GPU and most of them again on Apple's software renderer, the repeat draws, the
+pipe, the negative controls, the mutants, the Arena presets and the bench. `CLAUDE.md`
+lists what each check measures; `AGENTS.md` says why the plugin is built the way it is.
+
+The presets in Resolume's menu are written by hand in `presets/arena.json`.
+`arena_presets.py build .`, from the fleet's preset kit
+(stoatworks-backend/resolume-presets), turns that into the XML under `presets/arena/`,
+which is committed and compiled into both plugins, and `tools/verify.sh` checks it is
+current.
 
 ## License
 
