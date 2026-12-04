@@ -55,7 +55,7 @@ in. Each panel is a whole 1280 × 720 frame at reduced size.*
 > 34 of the source's 35 testable controls and all 38 of the Over's changed the picture; Spin turns
 > the globe, so a still can't pin it down, and Sweep Time and Sweep Bars only set a moving sweep's
 > pace. Software rendering says nothing about a GPU or about speed, and no GPU but this one Mac's
-> has run it. v0.1.1 on Windows: WINDOWS_PENDING. Try it on a spare layer before you put it in a
+> has run it. v0.1.1 on Windows: Arena 7.27.1 on win-lab (Mesa llvmpipe) loaded both plugins with every control as declared and listed and recalled all 10 presets exactly; the gate passed 15 checks and failed none (2 skipped). Try it on a spare layer before you put it in a
 > show.
 >
 > This codebase was created with AI assistance, directed and reviewed by a human author.
@@ -785,7 +785,7 @@ Turn Lines up, or lift the clip's levels before the Over.
 
 - **Windows on software rendering only.** Resolume on Windows has run a build of v0.1.0 on a
   GPU-less machine, so nothing says how fast it is on a real graphics card there. v0.1.1 on
-  Windows: WINDOWS_PENDING.
+  Windows: Arena 7.27.1 on win-lab (Mesa llvmpipe) loaded both plugins with every control as declared and listed and recalled all 10 presets exactly; the gate passed 15 checks and failed none (2 skipped).
 - **In Resolume on macOS, only driven over REST.** Arena 7.28.1 drove an early build; Arena 7.29
   has listed, recalled and drawn v0.1.1's presets as stills. Nobody has watched it moving in
   Arena's window or used it in a show, and the v0.1.1 fixes are proven by the harness, not in

@@ -15,7 +15,7 @@ An isohypse is a line of equal height: the cartographer's word for a contour.
 Public at github.com/stoatworks-labs/isohypse, released at **v0.1.0** on 2026-10-28.
 **v0.1.1** adds Arena-native presets (ten, below) and the fixes under "Resolume's habits,
 found for v0.1.1". On macOS Arena 7.29 has listed, recalled and drawn the presets over REST,
-and nothing more; v0.1.1 on Windows: WINDOWS_PENDING.
+and nothing more; v0.1.1 on Windows: Arena 7.27.1 on win-lab (Mesa llvmpipe) loaded both plugins with every control as declared and listed and recalled all 10 presets exactly; the gate passed 15 checks and failed none (2 skipped).
 
 ## The one idea
 
@@ -166,7 +166,7 @@ their 41 checks, 21 of them `--state`'s 29. The rest are traps met on the way.
   see the README's Status), and Arena 7.29 (29 November 2026, v0.1.1): the ten presets
   listed, recalled exactly and drawn as stills, nothing else re-run. On Windows, a build of
   v0.1.0 met Arena 7.27.1 in the fleet gate on win-lab (software rendering, 15 passed, 0
-  failed; see the README); v0.1.1 on Windows: WINDOWS_PENDING. CI builds and loads the DLLs
+  failed; see the README); v0.1.1 on Windows: Arena 7.27.1 on win-lab (Mesa llvmpipe) loaded both plugins with every control as declared and listed and recalled all 10 presets exactly; the gate passed 15 checks and failed none (2 skipped). CI builds and loads the DLLs
   (`tools/wincheck.ps1`: info, parameters, every RCDATA world byte for byte), but a runner
   has no GL, so nothing there draws a frame. In Arena a source clip keeps the resolution it was made at when the
   composition is resized, and a clip smaller than the composition reaches an effect inset

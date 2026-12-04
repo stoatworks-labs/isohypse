@@ -174,4 +174,4 @@ shader's `ageOf` are one function in two languages), or the World/Place dropdown
   at load). In Resolume on macOS: an early build driven over REST in Arena 7.28.1, and
   v0.1.1's ten presets listed, recalled exactly and drawn as stills in Arena 7.29, never
   watched moving. On Windows a build of v0.1.0 passed the fleet Arena gate (Arena 7.27.1,
-  software rendering). v0.1.1 on Windows: WINDOWS_PENDING.
+  software rendering). v0.1.1 on Windows: Arena 7.27.1 on win-lab (Mesa llvmpipe) loaded both plugins with every control as declared and listed and recalled all 10 presets exactly; the gate passed 15 checks and failed none (2 skipped).

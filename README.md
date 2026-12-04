@@ -8,7 +8,7 @@
 > the Mac** has since listed and recalled all ten of v0.1.1's presets over REST, and drawn
 > each one there for a contact sheet. On Windows the fleet's Arena gate ran a build of v0.1.0
 > in **Resolume Arena 7.27.1**, on software rendering: 15 checks passed, none failed, and
-> every testable control but Spin changed the picture. v0.1.1 on Windows: WINDOWS_PENDING.
+> every testable control but Spin changed the picture. v0.1.1 on Windows: Arena 7.27.1 on win-lab (Mesa llvmpipe) loaded both plugins with every control as declared and listed and recalled all 10 presets exactly; the gate passed 15 checks and failed none (2 skipped).
 > Everything else below is measured by an offline harness that drives the real plugin
 > classes in a headless GL context on this Mac's GPU: a ramp crosses **exactly** the number
 > of contours it should, each **within 0.013 px** of where the arithmetic puts it; a contour is the same width,
@@ -313,7 +313,7 @@ failed, 2 skipped.** Against still pictures, 34 of the source's 35 testable cont
 38 of the Over's changed the picture; Spin was inconclusive, as a turning globe never holds
 still, and Sweep Time and Sweep Bars set the pace of a moving sweep, which two stills can't
 show (Arena on macOS followed them by motion). Software rendering says nothing about a GPU or
-about speed. v0.1.1 on Windows: WINDOWS_PENDING.
+about speed. v0.1.1 on Windows: Arena 7.27.1 on win-lab (Mesa llvmpipe) loaded both plugins with every control as declared and listed and recalled all 10 presets exactly; the gate passed 15 checks and failed none (2 skipped).
 
 **Not tested anywhere else.** No GPU but this Mac's has run it. The user guide is
 [docs/USER-GUIDE.md](docs/USER-GUIDE.md). There's no Preset control: the presets are only in
